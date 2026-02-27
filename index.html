@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Fiscal - Hamate</title>
+    <style>
+        :root {
+            --primary-green: #16a34a;
+            --dark-green: #14532d;
+            --light-green: #f0fdf4;
+            --accent-green: #22c55e;
+            --bg: #f9fafb;
+            --text: #1f2937;
+        }
+        
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 900px; margin: auto; }
+        
+        /* Centralização da Logo */
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .logo-container img {
+            max-width: 120px; /* Tamanho ideal para logos horizontais */
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        header { text-align: center; margin-bottom: 25px; border-bottom: 1px solid #e5e7eb; padding-bottom: 15px; }
+        h1 { color: var(--dark-green); margin: 0; font-size: 1.4rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Filtros de Meses */
+        .month-filters { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 6px; 
+            margin-bottom: 20px; 
+            justify-content: center;
+        }
+        .month-btn { 
+            padding: 8px 12px; 
+            border: 1px solid #d1d5db; 
+            background: white; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            transition: 0.2s;
+            font-size: 0.85em;
+        }
+        .month-btn.active { background: var(--primary-green); color: white; border-color: var(--primary-green); }
+        .month-btn.all { background: var(--dark-green); color: white; }
+
+        /* Resumos */
+        .resumo-cards { 
+            display: flex; 
+            gap: 15px; 
+            justify-content: center; 
+            margin-bottom: 20px; 
+        }
+        .stat { 
+            flex: 1;
+            max-width: 250px;
+            padding: 15px; 
+            border-radius: 8px; 
+            color: white; 
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .stat-bruto { background: var(--primary-green); }
+        .stat-imposto { background: var(--accent-green); }
+        .stat div { font-size: 1.4rem; font-weight: bold; }
+
+        /* Formulário */
+        .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; border: 1px solid #e5e7eb; }
+        .grid-inputs { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; align-items: flex-end; }
+        label { font-size: 0.85rem; font-weight: 600; color: var(--dark-green); margin-bottom: 4px; display: block; }
+        input { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
+        
+        button.add-btn { 
+            background: var(--dark-green); 
+            color: white; 
+            border: none; 
+            padding: 11px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold;
+            width: 100%;
+        }
+        button.add-btn:hover { background: #064e3b; }
+        
+        /* Tabela */
+        table { width: 100%; border-collapse: collapse; background: white; font-size: 0.9rem; }
+        th { background: var(--light-green); color: var(--dark-green); padding: 12px; text-align: left; border-bottom: 2px solid #dcfce7; }
+        td { padding: 12px; border-bottom: 1px solid #f3f4f6; }
+        .delete-btn { color: #dc2626; cursor: pointer; border: none; background: none; font-size: 1.1rem; }
+
+        @media (max-width: 650px) {
+            .grid-inputs { grid-template-columns: 1fr; }
+            .resumo-cards { flex-direction: column; align-items: center; }
+            .stat { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo-container">
+        <img src="logo.png" alt="Logo Hamate" onerror="this.style.display='none'; document.getElementById('alt-logo').style.display='block';">
+        <h2 id="alt-logo" style="display:none; color: var(--dark-green);">HAMATE</h2>
+    </div>
+
+    <header>
+        <h1>Controle de Emissão de Notas</h1>
+        <div id="data-atual" style="font-size: 0.85rem; color: #6b7280; margin-top: 5px;"></div>
+    </header>
+
+    <div class="month-filters" id="monthFilters">
+        <button class="month-btn all active" onclick="filtrarPorMes('todos')">Total Anual</button>
+    </div>
+
+    <div class="resumo-cards">
+        <div class="stat stat-bruto">
+            <small id="labelResumo">Valor Bruto</small>
+            <div id="totalBruto">R$ 0,00</div>
+        </div>
+        <div class="stat stat-imposto">
+            <small>Imposto Acumulado</small>
+            <div id="totalImposto">R$ 0,00</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="grid-inputs">
+            <div><label>Cidade</label><input type="text" id="cidade" placeholder="Ex: Seringueiras"></div>
+            <div><label>Valor (R$)</label><input type="number" id="valor" step="0.01" placeholder="0,00"></div>
+            <div><label>Imposto (%)</label><input type="number" id="aliquota" value="4.5"></div>
+            <div><button class="add-btn" onclick="adicionarNota()">Lançar Nota</button></div>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 0; overflow-x: auto;">
+        <table id="tabelaNotas">
+            <thead>
+                <tr>
+                    <th>Data/Hora</th>
+                    <th>Cidade</th>
+                    <th>Valor Bruto</th>
+                    <th>Imposto</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Inicialização de dados
+    let notas = JSON.parse(localStorage.getItem('notas_hamate')) || [];
+    let mesFiltroAtual = 'todos';
+    const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+    document.getElementById('data-atual').innerText = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    // Criar botões de meses
+    const filterContainer = document.getElementById('monthFilters');
+    mesesNomes.forEach((mes, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'month-btn';
+        btn.innerText = mes;
+        btn.onclick = () => filtrarPorMes(index);
+        btn.id = `btn-mes-${index}`;
+        filterContainer.appendChild(btn);
+    });
+
+    function adicionarNota() {
+        const agora = new Date();
+        const cidade = document.getElementById('cidade').value || "Não informada";
+        const valor = parseFloat(document.getElementById('valor').value);
+        const aliquota = parseFloat(document.getElementById('aliquota').value);
+
+        if (!valor || isNaN(valor)) return alert("Insira um valor válido.");
+
+        const novaNota = {
+            id: Date.now(),
+            dataExibicao: agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'}),
+            cidade,
+            valor,
+            imposto: valor * (aliquota / 100),
+            mes: agora.getMonth()
+        };
+
+        notas.push(novaNota);
+        salvarEDesenhar();
+        limparCampos();
+    }
+
+    function filtrarPorMes(mes) {
+        mesFiltroAtual = mes;
+        document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+        if(mes === 'todos') {
+            document.querySelector('.month-btn.all').classList.add('active');
+            document.getElementById('labelResumo').innerText = "Valor Bruto Anual";
+        } else {
+            document.getElementById(`btn-mes-${mes}`).classList.add('active');
+            document.getElementById('labelResumo').innerText = `Valor Bruto (${mesesNomes[mes]})`;
+        }
+        desenharInterface();
+    }
+
+    function desenharInterface() {
+        const tbody = document.querySelector('#tabelaNotas tbody');
+        tbody.innerHTML = '';
+        const filtradas = mesFiltroAtual === 'todos' ? notas : notas.filter(n => n.mes === mesFiltroAtual);
+        let tBruto = 0, tImposto = 0;
+
+        [...filtradas].reverse().forEach(n => {
+            tBruto += n.valor;
+            tImposto += n.imposto;
+            tbody.innerHTML += `
+                <tr>
+                    <td>${n.dataExibicao}</td>
+                    <td style="font-weight: 600;">${n.cidade.toUpperCase()}</td>
+                    <td>R$ ${n.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+                    <td style="color: var(--primary-green); font-weight: 600;">R$ ${n.imposto.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+                    <td><button class="delete-btn" onclick="removerNota(${n.id})">🗑️</button></td>
+                </tr>`;
+        });
+
+        document.getElementById('totalBruto').innerText = `R$ ${tBruto.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+        document.getElementById('totalImposto').innerText = `R$ ${tImposto.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+    }
+
+    function removerNota(id) {
+        if(confirm("Deseja apagar este registro permanentemente?")) {
+            notas = notas.filter(n => n.id !== id);
+            salvarEDesenhar();
+        }
+    }
+
+    function salvarEDesenhar() {
+        localStorage.setItem('notas_hamate', JSON.stringify(notas));
+        desenharInterface();
+    }
+
+    function limparCampos() {
+        document.getElementById('valor').value = '';
+        document.getElementById('cidade').value = '';
+        document.getElementById('cidade').focus();
+    }
+
+    desenharInterface();
+</script>
+
+</body>
+</html>
